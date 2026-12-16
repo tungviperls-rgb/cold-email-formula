@@ -1,42 +1,35 @@
-"""Write the reusable cold email formula entry to /output/entry.txt."""
+"""Cold email formula entry (v2): The 3-Choice Teardown.
 
-from pathlib import Path
+Writes the formula text only to $MAKEFUN_OUTPUT_DIR/entry.txt
+(default /output/entry.txt). Validates the 1000-character /
+1000-byte gate.
+"""
 
-ENTRY = """THE 1-1-1 COLD EMAIL: one observation, one leak, one asset. Fill only [brackets].
+import os
 
-SUBJECT (pick one)
-Trigger: [Company]'s [launch/hire] and the [task] it creates
-Peer: how [peer company] cut [metric]
-Asset: made for [Company]: [2-min teardown/checklist]
-
-Hi [First name],
-Saw [public fact: launch, hire, new site, reviews]. E.g. "Saw your second Leeds site open."
-That usually leaves [role]s losing [hours/$] to [leak], even when [current process] works.
-We help [similar teams] [outcome] by [mechanism], without [feared change: extra hires, new tool].
-I drafted a 2-minute [teardown/checklist] for [Company] showing the first leak I would fix. Want me to send it here?
-[Your name], [company]
-P.S. No deck, no call pitch. Just the [asset].
-
-FOLLOW-UP (day 4: new value, never a bump)
-Subject: one finding for [Company]
-[First name], one finding from it: [e.g. "9 fields before your price shows"]. Want the full 2-minute version, or should I close this?
-[Your name]"""
+ENTRY = """THE 3-CHOICE TEARDOWN (any product; fill [ ] only)
+SUBJECTS: [First], [metric] leak at [Company]? / [Peer] cut [metric] [x]% - you next? / 1-page teardown: [page/process] / [Trigger] + [result] in [time]?
+OPENER: Saw [trigger: "you hired 6 reps Mar 3"]. Most [roles] then lose [metric] at [step: "demo no-shows"], usually from [cause: "no reminder before hour 2"].
+PROOF + FREE FIX: We helped [peer] go [before->after: "31%->19% no-shows in 6 weeks"]. I mapped your [page/process]: 3 fixes ranked 10-min / 1-hour / 1-day, no rebuild. Fix #1, free: [change X to Y].
+CTA - reply one number: 1 = send the teardown  2 = 15-min walkthrough [Tue 10:30?]  3 = wrong person - who owns [metric]?
+FOLLOW-UP (Day 3): [First] - one more: [finding + its cost]. Want the page, or close the loop? (Day 9: "Closing this - reply 1 anytime.")
+SWAPS: SaaS [activation], agency [lead->call], hardware [downtime], local [empty slots]. RULE: 1 trigger, 1 peer, 1 number. Send Tue-Thu 7:45, under 90 words."""
 
 
 def main() -> None:
-    # Guard the contest gate (1-1000 UTF-8 characters) before writing,
-    # so a future edit to ENTRY can never silently produce an invalid entry.
-    if not 1 <= len(ENTRY) <= 1000:
-        raise ValueError(f"ENTRY must be 1-1000 characters, got {len(ENTRY)}")
-    if len(ENTRY.encode("utf-8")) > 1000:
-        raise ValueError("ENTRY must be at most 1000 UTF-8 bytes")
-    output_path = Path("/output/entry.txt")
-    try:
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(ENTRY, encoding="utf-8")
-    except OSError:
-        Path("entry.txt").write_text(ENTRY, encoding="utf-8")
+    chars = len(ENTRY)
+    nbytes = len(ENTRY.encode("utf-8"))
+    assert 1 <= chars <= 1000, f"char count out of gate: {chars}"
+    assert nbytes <= 1000, f"byte count out of gate: {nbytes}"
+
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = os.path.join(out_dir, "entry.txt")
+    with open(out_path, "w", encoding="utf-8") as fh:
+        fh.write(ENTRY)
+
     print(ENTRY)
+    print(f"\n---\nchars: {chars}  bytes: {nbytes}  written: {out_path}")
 
 
 if __name__ == "__main__":
