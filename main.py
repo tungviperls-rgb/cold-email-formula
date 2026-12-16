@@ -30,9 +30,9 @@ def main() -> None:
         raise ValueError(f"ENTRY must be 1-1000 characters, got {len(ENTRY)}")
     if len(ENTRY.encode("utf-8")) > 1000:
         raise ValueError("ENTRY must be at most 1000 UTF-8 bytes")
-        output_path = Path("/output/entry.txt")
+            output_path = Path("/output/entry.txt")
         try:
-        output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(ENTRY, encoding="utf-8")
         except OSError:
             Path("entry.txt").write_text(ENTRY, encoding="utf-8")
